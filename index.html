@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Tienda en línea especializada en calzado y productos de cuidado personal. Encuentra las mejores marcas y precios." />
+  <title>ModaShop - Tienda en Línea de Calzado y Cuidado Personal</title>
+  
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav role="navigation" aria-label="Navegación Principal">
+        <div class="logo" tabindex="0" aria-label="ModaShop - Tienda en Línea">
+          <i class="fas fa-shoe-prints logo-icon" aria-hidden="true"></i>
+          ModaShop
+        </div>
+        <div class="nav-links">
+          <a href="#home" class="active" aria-current="page">Inicio</a>
+          <a href="#catalog">Catálogo</a>
+          <a href="#about">Nosotros</a>
+          <a href="#contact">Contacto</a>
+        </div>
+        <div class="nav-actions">
+          <!-- Información de usuario (oculto por defecto) -->
+          <div class="user-info" id="userInfo" style="display: none;">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <span id="userName">Usuario</span>
+            <button class="nav-btn" id="adminPanelBtn" onclick="openAdminPanel()" style="display: none; margin-right: 0.5rem; font-size: 0.875rem;" aria-label="Panel Administrativo">
+              <i class="fas fa-cog" aria-hidden="true"></i> Admin
+            </button>
+            <button class="logout-btn" onclick="logout()" aria-label="Cerrar sesión">Salir</button>
+          </div>
+          
+          <!-- Botones de autenticación (visible por defecto) -->
+          <div id="authButtons">
+            <button class="nav-btn" aria-label="Iniciar sesión" onclick="showLogin()" style="font-size: 1rem; margin-right: 0.5rem;">Iniciar Sesión</button>
+            <button class="btn btn-primary" onclick="showRegister()" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Registrarse</button>
+          </div>
+          
+          <button class="nav-btn" aria-label="Lista de deseos" onclick="toggleWishlist()">
+            <i class="fas fa-heart" aria-hidden="true"></i>
+            <span class="nav-badge" id="wishlistCount" style="display: none;">0</span>
+          </button>
+          <button class="nav-btn" aria-label="Carrito de compras" onclick="toggleCart()">
+            <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+            <span class="nav-badge" id="cartCount">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home" role="banner" aria-label="Sección principal de bienvenida">
+      <div class="container">
+        <h1>Calzado y cuidado personal a tu alcance</h1>
+        <p>Encuentra los mejores productos para tu estilo y bienestar con la comodidad de comprar en línea. Calidad garantizada y envíos rápidos a todo el país.</p>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="document.getElementById('catalog').scrollIntoView({behavior: 'smooth'})" aria-label="Explorar Catálogo">Explorar Catálogo</button>
+          <button class="btn btn-outline" onclick="document.getElementById('about').scrollIntoView({behavior: 'smooth'})" aria-label="Conocer más">Conocer más</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-section container" id="catalog" aria-label="Catálogo de productos de calzado y cuidado personal">
+      <h2 class="section-title">Nuestros Productos</h2>
+
+      <div class="category-nav">
+        <button class="category-btn active" data-category="all" onclick="filterProducts('all')">Todos</button>
+        <button class="category-btn" data-category="calzado" onclick="filterProducts('calzado')">Calzado</button>
+        <button class="category-btn" data-category="cuidado" onclick="filterProducts('cuidado')">Cuidado Personal</button>
+        <button class="category-btn" data-category="ofertas" onclick="filterProducts('ofertas')">Ofertas</button>
+      </div>
+
+      <div class="category-block active" id="allProducts" aria-label="Todos los productos">
+        <div class="products-grid" id="productsGrid">
+          <!-- Todos los productos se cargan aquí -->
+        </div>
+      </div>
+
+      <div class="category-block" id="calzadoProducts" aria-label="Catálogo de calzado">
+        <h3 class="category-title">Calzado</h3>
+        <div class="products-grid" id="calzadoGrid">
+          <!-- Productos de calzado se cargan aquí -->
+        </div>
+      </div>
+
+      <div class="category-block" id="cuidadoProducts" aria-label="Catálogo de cuidado personal">
+        <h3 class="category-title">Cuidado Personal</h3>
+        <div class="products-grid" id="cuidadoGrid">
+          <!-- Productos de cuidado personal se cargan aquí -->
+        </div>
+      </div>
+
+      <div class="category-block" id="ofertasProducts" aria-label="Productos en oferta">
+        <h3 class="category-title">Ofertas Especiales</h3>
+        <div class="products-grid" id="ofertasGrid">
+          <!-- Productos en oferta se cargan aquí -->
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section" id="about" aria-labelledby="about-title">
+      <div class="container about-container">
+        <h2 id="about-title" class="section-title">Sobre Nosotros</h2>
+        <p>
+          En ModaShop nos apasiona ofrecer productos de alta calidad en calzado y cuidado personal. Desde 2015, nos hemos comprometido con la satisfacción de nuestros clientes, brindando una experiencia de compra segura, rápida y satisfactoria.
+        </p>
+        <p>
+          Nuestra misión es ayudarte a lucir y sentirte bien con productos seleccionados cuidadosamente por nuestro equipo de expertos.
+        </p>
+        
+        <div class="features">
+          <div class="feature animate-slide-in" style="animation-delay: 0.1s;">
+            <div class="feature-icon">
+              <i class="fas fa-truck" aria-hidden="true"></i>
+            </div>
+            <h3 class="feature-title">Envíos Rápidos</h3>
+            <p>Recibe tus productos en 24-48 horas en áreas metropolitanas.</p>
+          </div>
+          <div class="feature animate-slide-in" style="animation-delay: 0.2s;">
+            <div class="feature-icon">
+              <i class="fas fa-shield-alt" aria-hidden="true"></i>
+            </div>
+            <h3 class="feature-title">Pago Seguro</h3>
+            <p>Procesamos tus pagos con los más altos estándares de seguridad.</p>
+          </div>
+          <div class="feature animate-slide-in" style="animation-delay: 0.3s;">
+            <div class="feature-icon">
+              <i class="fas fa-undo" aria-hidden="true"></i>
+            </div>
+            <h3 class="feature-title">Devoluciones Fáciles</h3>
+            <p>30 días para devoluciones sin complicaciones.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contacto</h2>
+      <p>¿Tienes preguntas o necesitas asistencia? Escríbenos y estaremos encantados de ayudarte.</p>
+      <form id="contactForm" aria-label="Formulario de contacto" onsubmit="handleContactSubmit(event)">
+        <div class="form-group">
+          <label for="nameInput">Nombre:</label>
+          <input type="text" id="nameInput" name="name" required aria-required="true" />
+        </div>
+        <div class="form-group">
+          <label for="emailInput">Correo Electrónico:</label>
+          <input type="email" id="emailInput" name="email" required aria-required="true" />
+        </div>
+        <div class="form-group">
+          <label for="subjectInput">Asunto:</label>
+          <select id="subjectInput" name="subject" required aria-required="true">
+            <option value="" disabled selected>Selecciona un asunto</option>
+            <option value="Consulta">Consulta general</option>
+            <option value="Pedido">Sobre mi pedido</option>
+            <option value="Devolucion">Devolución o garantía</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="messageInput">Mensaje:</label>
+          <textarea id="messageInput" name="message" required aria-required="true"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" aria-label="Enviar mensaje de contacto">Enviar Mensaje</button>
+      </form>
+      <div id="contactResponse" role="alert" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Modal de Producto -->
+  <div class="product-modal-overlay" id="productModalOverlay" onclick="closeProductModal()">
+    <div class="product-modal" id="productModal" onclick="event.stopPropagation()">
+      <button class="close-modal" aria-label="Cerrar modal" onclick="closeProductModal()">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <div class="product-modal-content" id="productModalContent">
+        <!-- Contenido del modal se carga dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Carrito de compras -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h3 class="cart-title">Tu Carrito</h3>
+      <button class="close-cart" aria-label="Cerrar carrito" onclick="toggleCart()">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="cart-body" id="cartBody">
+      <!-- Los items del carrito se cargan aquí dinámicamente -->
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display: none;">
+      <div class="cart-total">
+        <span>Total:</span>
+        <span id="cartTotal">$0.00</span>
+      </div>
+      <button class="checkout-btn" onclick="startCheckout()">Proceder al Pago</button>
+    </div>
+  </div>
+
+  <!-- Lista de deseos -->
+  <div class="cart-overlay" id="wishlistOverlay" onclick="toggleWishlist()"></div>
+  <div class="cart-sidebar" id="wishlistSidebar">
+    <div class="cart-header">
+      <h3 class="cart-title">Tus Favoritos</h3>
+      <button class="close-cart" aria-label="Cerrar lista de deseos" onclick="toggleWishlist()">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="cart-body" id="wishlistBody">
+      <!-- Los items de la lista de deseos se cargan aquí -->
+      <div class="empty-cart">
+        <i class="fas fa-heart" aria-hidden="true" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+        <p>Tu lista de deseos está vacía</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Login -->
+  <div class="auth-modal" id="loginModal">
+    <div class="auth-container">
+      <button class="close-modal" aria-label="Cerrar modal" onclick="closeLoginModal()">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <div class="auth-header">
+        <h3 class="auth-title">Iniciar Sesión</h3>
+        <p class="auth-subtitle">Accede a tu cuenta para continuar</p>
+      </div>
+      
+      <div class="auth-message" id="loginMessage"></div>
+      
+      <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+        <input type="email" class="auth-input" id="loginEmail" placeholder="Correo electrónico" required>
+        <div class="password-field">
+          <input type="password" class="auth-input" id="loginPassword" placeholder="Contraseña" required>
+        </div>
+        <button type="submit" class="auth-btn" id="loginSubmitBtn">Iniciar Sesión</button>
+      </form>
+      
+      <div class="auth-switch">
+        ¿No tienes cuenta? <a onclick="switchToRegister()">Regístrate aquí</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Registro -->
+  <div class="auth-modal" id="registerModal">
+    <div class="auth-container">
+      <button class="close-modal" aria-label="Cerrar modal" onclick="closeRegisterModal()">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <div class="auth-header">
+        <h3 class="auth-title">Crear Cuenta</h3>
+        <p class="auth-subtitle">Únete a nuestra comunidad</p>
+      </div>
+      
+      <div class="auth-message" id="registerMessage"></div>
+      
+      <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+        <input type="text" class="auth-input" id="registerName" placeholder="Nombre completo" required>
+        <input type="email" class="auth-input" id="registerEmail" placeholder="Correo electrónico" required>
+        <div class="password-field">
+          <input type="password" class="auth-input" id="registerPassword" placeholder="Contraseña" required oninput="checkPasswordStrength(this.value)">
+          <div class="password-strength" id="passwordStrength"></div>
+        </div>
+        <input type="password" class="auth-input" id="confirmPassword" placeholder="Confirmar contraseña" required>
+        <button type="submit" class="auth-btn" id="registerSubmitBtn">Crear Cuenta</button>
+      </form>
+      
+      <div class="auth-switch">
+        ¿Ya tienes cuenta? <a onclick="switchToLogin()">Inicia sesión aquí</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-container">
+      <div class="admin-header">
+        <h2 class="admin-title">Panel Administrativo</h2>
+        <button class="close-modal" aria-label="Cerrar panel" onclick="closeAdminPanel()">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      
+      <div class="admin-nav">
+        <button class="admin-nav-btn active" onclick="switchAdminSection('dashboard')">Dashboard</button>
+        <button class="admin-nav-btn" onclick="switchAdminSection('users')">Usuarios</button>
+        <button class="admin-nav-btn" onclick="switchAdminSection('orders')">Pedidos</button>
+        <button class="admin-nav-btn" onclick="switchAdminSection('shipping')">Envíos</button>
+      </div>
+      
+      <div class="admin-content">
+        <!-- Dashboard Section -->
+        <div class="admin-section active" id="dashboardSection">
+          <h3>Dashboard</h3>
+          <div class="admin-stats">
+            <div class="stat-card">
+              <div class="stat-number" id="totalUsers">0</div>
+              <div class="stat-label">Usuarios Registrados</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="totalOrders">0</div>
+              <div class="stat-label">Total Pedidos</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="pendingOrders">0</div>
+              <div class="stat-label">Pedidos Pendientes</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="totalRevenue">$0</div>
+              <div class="stat-label">Ingresos Totales</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Users Section -->
+        <div class="admin-section" id="usersSection">
+          <h3>Gestión de Usuarios</h3>
+          <div class="form-admin">
+            <h4>Crear Nuevo Usuario</h4>
+            <form id="createUserForm" onsubmit="createUser(event)">
+              <div class="form-row">
+                <input type="text" id="newUserName" placeholder="Nombre" required>
+                <input type="email" id="newUserEmail" placeholder="Correo electrónico" required>
+              </div>
+              <div class="form-row">
+                <input type="password" id="newUserPassword" placeholder="Contraseña" required>
+                <select id="newUserRole" required>
+                  <option value="">Seleccionar rol</option>
+                  <option value="admin">Administrador</option>
+                  <option value="encargado_envio">Encargado de Envío</option>
+                  <option value="cliente">Cliente</option>
+                </select>
+              </div>
+              <button type="submit">Crear Usuario</button>
+            </form>
+          </div>
+          
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Fecha Registro</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- Usuarios se cargan aquí -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Orders Section -->
+        <div class="admin-section" id="ordersSection">
+          <h3>Gestión de Pedidos</h3>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID Pedido</th>
+                <th>Cliente</th>
+                <th>Email</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <!-- Pedidos se cargan aquí -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Shipping Section -->
+        <div class="admin-section" id="shippingSection">
+          <h3>Gestión de Envíos</h3>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID Pedido</th>
+                <th>Cliente</th>
+                <th>Dirección</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="shippingTableBody">
+              <!-- Envíos se cargan aquí -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal para editar usuarios -->
+  <div class="admin-panel-overlay" id="editUserModal">
+    <div class="admin-modal">
+      <h3>Editar Usuario</h3>
+      <form id="editUserForm" onsubmit="updateUser(event)">
+        <input type="hidden" id="editUserId">
+        <div class="form-group">
+          <label>Nombre:</label>
+          <input type="text" id="editUserName" required>
+        </div>
+        <div class="form-group">
+          <label>Email:</label>
+          <input type="email" id="editUserEmail" required>
+        </div>
+        <div class="form-group">
+          <label>Rol:</label>
+          <select id="editUserRole" required>
+            <option value="admin">Administrador</option>
+            <option value="encargado_envio">Encargado de Envío</option>
+            <option value="cliente">Cliente</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+          <button type="button" class="btn btn-outline" onclick="closeEditUserModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal para ver detalles del pedido -->
+  <div class="admin-panel-overlay" id="orderDetailsModal">
+    <div class="admin-modal">
+      <h3>Detalles del Pedido</h3>
+      <div id="orderDetailsContent">
+        <!-- Detalles se cargan aquí -->
+      </div>
+      <div style="text-align: center; margin-top: 1rem;">
+        <button class="btn btn-outline" onclick="closeOrderDetailsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal para gestión de tracking -->
+  <div class="admin-panel-overlay" id="trackingModal">
+    <div class="admin-modal">
+      <h3>Gestión de Tracking</h3>
+      <div class="tracking-info" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+        <p><strong>Cliente:</strong> <span id="trackingCustomerName">-</span></p>
+        <p><strong>Fecha del pedido:</strong> <span id="trackingOrderDate">-</span></p>
+        <p><strong>Total:</strong> <span id="trackingOrderTotal">-</span></p>
+        <p id="trackingLastUpdate" style="font-size: 0.9rem; color: #666; display: none;">-</p>
+      </div>
+      
+      <form onsubmit="saveTracking(event)">
+        <input type="hidden" id="trackingOrderId">
+        
+        <div class="form-group">
+          <label>Estado del pedido:</label>
+          <select id="orderStatus" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="pending">Pendiente</option>
+            <option value="shipped">Enviado</option>
+            <option value="delivered">Entregado</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Paquetería:</label>
+          <select id="trackingCompany" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Seleccionar paquetería</option>
+            <option value="DHL">DHL</option>
+            <option value="FedEx">FedEx</option>
+            <option value="UPS">UPS</option>
+            <option value="Estafeta">Estafeta</option>
+            <option value="Redpack">Redpack</option>
+            <option value="Paquete Express">Paquete Express</option>
+            <option value="Correos de México">Correos de México</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Número de rastreo:</label>
+          <input type="text" id="trackingNumber" required 
+                 placeholder="Ej: 1Z999AA1123456784" 
+                 style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar Tracking</button>
+          <button type="button" class="btn btn-outline" onclick="closeTrackingModal()" style="flex: 1;">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="checkout-modal" id="checkoutModal">
+  <div class="checkout-container">
+    <div class="checkout-header">
+      <h3 class="checkout-title">Finalizar Compra</h3>
+      <button class="close-modal" aria-label="Cerrar ventana" onclick="closeCheckoutModal()">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    
+    <div class="checkout-steps">
+      <div class="checkout-step">
+        <div class="step-number active">1</div>
+        <div class="step-name active">Envío</div>
+      </div>
+      <div class="checkout-step">
+        <div class="step-number">2</div>
+        <div class="step-name">Pago</div>
+      </div>
+      <div class="checkout-step">
+        <div class="step-number">3</div>
+        <div class="step-name">Confirmación</div>
+      </div>
+    </div>
+    
+    <!-- Paso 1: Información de envío -->
+    <form class="checkout-form active" id="shippingForm">
+      <div class="form-group">
+        <label class="form-label">Nombre completo</label>
+        <input type="text" class="form-input" id="fullName" required oninput="validateLetters(this)">
+        <div class="error-message" id="fullNameError">Solo se permiten letras y espacios</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-input" id="email" required>
+          <div class="error-message" id="emailError">Ingrese un correo electrónico válido</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input type="tel" class="form-input" id="phone" required oninput="validateNumbers(this)">
+          <div class="error-message" id="phoneError">Solo se permiten números</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dirección</label>
+        <input type="text" class="form-input" id="address" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ciudad</label>
+          <input type="text" class="form-input" id="city" required oninput="validateLetters(this)">
+          <div class="error-message" id="cityError">Solo se permiten letras y espacios</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Código postal</label>
+          <input type="text" class="form-input" id="postalCode" required oninput="validatePostalCode(this)" maxlength="5" placeholder="Ej: 01000">
+          <div class="error-message" id="postalCodeError">Ingresa un código postal válido</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">País</label>
+        <select class="form-input" id="country" required>
+          <option value="">Seleccionar país</option>
+          <option value="MX">México</option>
+          <option value="CO">Colombia</option>
+          <option value="AR">Argentina</option>
+          <option value="ES">España</option>
+          <option value="US">Estados Unidos</option>
+        </select>
+      </div>
+      <div class="checkout-actions">
+        <button type="button" class="btn-next" onclick="validateShippingForm()">Continuar</button>
+      </div>
+    </form>
+    
+    <!-- Paso 2: Método de pago -->
+    <form class="checkout-form" id="paymentForm">
+      <div class="form-group">
+        <label class="form-label">Método de pago</label>
+        <div class="payment-methods">
+          <div class="payment-method" onclick="selectPaymentMethod(this, 'card')">
+            <i class="fab fa-cc-visa" aria-hidden="true"></i>
+            <div>Tarjeta</div>
+          </div>
+          <div class="payment-method" onclick="selectPaymentMethod(this, 'paypal')">
+            <i class="fab fa-paypal" aria-hidden="true"></i>
+            <div>PayPal</div>
+          </div>
+          <div class="payment-method" onclick="selectPaymentMethod(this, 'transfer')">
+            <i class="fas fa-money-bill-wave" aria-hidden="true"></i>
+            <div>Transferencia</div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="creditCardForm">
+        <div class="form-group">
+          <label class="form-label">Número de tarjeta</label>
+          <input type="text" class="form-input" id="cardNumber" placeholder="1234 5678 9012 3456" oninput="formatCardNumber(this)" maxlength="19">
+          <div class="error-message" id="cardNumberError">Ingrese un número de tarjeta válido (16 dígitos)</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Fecha de expiración</label>
+            <input type="text" class="form-input" id="expiryDate" placeholder="MM/AA" oninput="formatExpiryDate(this)" maxlength="5">
+            <div class="error-message" id="expiryDateError">Formato inválido (MM/AA)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVV</label>
+            <input type="text" class="form-input" id="cvv" placeholder="123" oninput="validateNumbers(this)" maxlength="4">
+            <div class="error-message" id="cvvError">Solo se permiten números (3-4 dígitos)</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nombre en la tarjeta</label>
+          <input type="text" class="form-input" id="cardName" oninput="validateLetters(this)">
+          <div class="error-message" id="cardNameError">Solo se permiten letras y espacios</div>
+        </div>
+      </div>
+      
+      <div class="checkout-summary">
+        <div class="summary-item">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">$0.00</span>
+        </div>
+        <div class="summary-item">
+          <span>Envío</span>
+          <span id="summaryShipping">$5.99</span>
+        </div>
+        <div class="summary-item summary-total">
+          <span>Total</span>
+          <span id="summaryTotal">$0.00</span>
+        </div>
+      </div>
+      
+      <div class="checkout-actions">
+        <button type="button" class="btn-back" onclick="prevStep('paymentForm', 'shippingForm')">Atrás</button>
+        <button type="button" class="btn-next" onclick="validatePaymentForm()">Pagar</button>
+      </div>
+    </form>
+    
+    <!-- Paso 3: Confirmación -->
+    <div class="checkout-form" id="confirmationForm">
+      <div class="checkout-success">
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <h3>¡Pago exitoso!</h3>
+        <p>Tu pedido ha sido procesado correctamente. Recibirás un correo con los detalles de tu compra.</p>
+        <button class="btn btn-primary" onclick="completeCheckout()">Volver a la tienda</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <footer>
+    <div class="container footer-container">
+      <div class="footer-column">
+        <h3>ModaShop</h3>
+        <p style="color: #9ca3af; margin-bottom: 1rem;">Tu tienda favorita de calzado y cuidado personal con los mejores precios y calidad.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+          <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div class="footer-column">
+        <h3>Enlaces Rápidos</h3>
+        <ul class="footer-links">
+          <li><a href="#home">Inicio</a></li>
+          <li><a href="#catalog">Productos</a></li>
+          <li><a href="#about">Sobre Nosotros</a></li>
+          <li><a href="#contact">Contacto</a></li>
+          <li><a href="#">Términos y Condiciones</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h3>Categorías</h3>
+        <ul class="footer-links">
+          <li><a href="#" onclick="filterProducts('calzado'); return false;">Calzado para Hombre</a></li>
+          <li><a href="#" onclick="filterProducts('calzado'); return false;">Calzado para Mujer</a></li>
+          <li><a href="#" onclick="filterProducts('cuidado'); return false;">Cuidado Facial</a></li>
+          <li><a href="#" onclick="filterProducts('cuidado'); return false;">Cuidado Corporal</a></li>
+          <li><a href="#" onclick="filterProducts('ofertas'); return false;">Ofertas Especiales</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h3>Contacto</h3>
+        <ul class="footer-links">
+          <li><i class="fas fa-map-marker-alt" aria-hidden="true" style="margin-right: 0.5rem;"></i> Av. Principal 123, Ciudad</li>
+          <li><i class="fas fa-phone" aria-hidden="true" style="margin-right: 0.5rem;"></i> +1 234 567 890</li>
+          <li><i class="fas fa-envelope" aria-hidden="true" style="margin-right: 0.5rem;"></i> info@modashop.com</li>
+          <li><i class="fas fa-clock" aria-hidden="true" style="margin-right: 0.5rem;"></i> Lunes a Viernes: 9am - 6pm</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 ModaShop. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+</body>
+</html>
