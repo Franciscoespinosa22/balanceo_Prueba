@@ -679,9 +679,7 @@
       
       // Recopilar datos de pago
       const paymentData = {
-        method: selectedPaymentMethod || 'cash',
-        cardNumber: selectedPaymentMethod === 'card' ? document.getElementById('cardNumber')?.value || '' : '',
-        cardName: selectedPaymentMethod === 'card' ? document.getElementById('cardName')?.value || '' : ''
+        method: selectedPaymentMethod || 'cash'
       };
       
       // Calcular totales
@@ -885,47 +883,51 @@
       ]
     };
     
-    // Inicializar un usuario administrador si no existe
+    // Inicializar usuarios por defecto (contraseñas cifradas con SHA-256 + sal)
     async function initializeAdmin() {
-      // Verificar si ya existe un admin
-      const adminExists = users.some(user => user.role === ROLES.ADMIN);
-      
-      if (!adminExists) {
-        // Crear admin por defecto sin cifrado para depuración
-        const adminUser = {
+      // Cifrar cualquier contraseña guardada sin cifrar (datos de versiones anteriores)
+      let migrated = false;
+      for (const user of users) {
+        if (!user.salt) {
+          user.salt = generateSalt();
+          user.password = await hashPassword(user.password, user.salt);
+          migrated = true;
+        }
+      }
+      if (migrated) {
+        localStorage.setItem('users', JSON.stringify(users));
+      }
+
+      // Crear administrador por defecto si no existe
+      if (!users.some(user => user.role === ROLES.ADMIN)) {
+        const salt = generateSalt();
+        users.push({
           id: 1,
           name: 'Administrador',
           email: 'admin@modashop.com',
-          password: 'admin123', // Sin cifrar para depuración
+          password: await hashPassword('admin123', salt),
+          salt: salt,
           role: ROLES.ADMIN,
           customerNumber: 'ADM001',
           createdAt: new Date().toISOString()
-        };
-        
-        users.push(adminUser);
+        });
         localStorage.setItem('users', JSON.stringify(users));
-        console.log('Admin creado (sin cifrar). Email: admin@modashop.com, Contraseña: admin123');
-        console.log('Usuario admin:', adminUser);
       }
-      
-      // Verificar si ya existe un encargado de envío
-      const shippingManagerExists = users.some(user => user.role === ROLES.SHIPPING_MANAGER);
-      
-      if (!shippingManagerExists) {
-        // Crear encargado de envío por defecto
-        const shippingUser = {
+
+      // Crear encargado de envíos por defecto si no existe
+      if (!users.some(user => user.role === ROLES.SHIPPING_MANAGER)) {
+        const salt = generateSalt();
+        users.push({
           id: 2,
           name: 'Encargado de Envíos',
           email: 'envios@modashop.com',
-          password: 'envios123', // Sin cifrar para depuración
+          password: await hashPassword('envios123', salt),
+          salt: salt,
           role: ROLES.SHIPPING_MANAGER,
           customerNumber: 'ENV001',
           createdAt: new Date().toISOString()
-        };
-        
-        users.push(shippingUser);
+        });
         localStorage.setItem('users', JSON.stringify(users));
-        console.log('Encargado de envíos creado. Email: envios@modashop.com, Contraseña: envios123');
       }
     }
     
@@ -1356,26 +1358,6 @@
       return 'CUST' + timestamp.slice(-6);
     }
     
-    async function createDefaultAdmin() {
-      const salt = generateSalt();
-      const hashedPassword = await hashPassword('admin123', salt);
-      
-      const adminUser = {
-        id: Date.now(),
-        name: 'Administrador',
-        email: 'admin@modashop.com',
-        password: hashedPassword,
-        salt: salt,
-        role: ROLES.ADMIN,
-        customerNumber: 'ADM001',
-        createdAt: new Date().toISOString()
-      };
-      
-      users.push(adminUser);
-      localStorage.setItem('users', JSON.stringify(users));
-      console.log('Administrador por defecto creado');
-    }
-    
     // Verificar si un usuario tiene un permiso específico
     function hasPermission(user, permission) {
       if (!user || !user.role) return false;
@@ -1384,18 +1366,6 @@
       return rolePermissions.includes(permission);
     }
 
-    // Función para depurar - mostrar usuarios en consola
-    function debugShowUsers() {
-      console.log('Usuarios en localStorage:', users);
-      console.log('Total de usuarios:', users.length);
-      const admin = users.find(u => u.role === ROLES.ADMIN);
-      if (admin) {
-        console.log('Admin encontrado:', admin);
-      } else {
-        console.log('No se encontró admin');
-      }
-    }
-    
     // Función para limpiar datos y reinicializar (solo para depuración)
     function resetAndInitialize() {
       localStorage.removeItem('users');
@@ -1472,7 +1442,6 @@
       renderCartItems();
       
       // Mostrar información de depuración
-      debugShowUsers();
       debugCart();
       
       if (currentUser) {
@@ -1697,8 +1666,6 @@
       const email = form.loginEmail.value.trim();
       const password = form.loginPassword.value;
       
-      console.log('Intentando login con:', { email, password });
-      console.log('Usuarios disponibles:', users);
       
       // Validaciones básicas
       if (!email || !password) {
@@ -1713,35 +1680,17 @@
       try {
         // Buscar usuario
         const user = users.find(u => u.email === email);
-        console.log('Usuario encontrado:', user);
         
-        if (!user) {
-          showAuthMessage('loginMessage', 'Usuario no encontrado', 'error');
-          console.log('No se encontró usuario con email:', email);
-          return;
-        }
-        
-        // Verificar contraseña
+        // Verificar contraseña (siempre cifrada con SHA-256 + sal)
         let passwordMatch = false;
-        
-        // Para el admin sin cifrar (depuración)
-        if (user.email === 'admin@modashop.com' && user.password === 'admin123') {
-          passwordMatch = (password === 'admin123');
-          console.log('Verificando admin sin cifrar:', passwordMatch);
-        } else if (user.salt) {
-          // Para usuarios con contraseña cifrada
+        if (user && user.salt) {
           const hashedInputPassword = await hashPassword(password, user.salt);
           passwordMatch = (hashedInputPassword === user.password);
-          console.log('Verificando con hash:', passwordMatch);
-        } else {
-          // Fallback para contraseñas sin cifrar
-          passwordMatch = (password === user.password);
-          console.log('Verificando sin cifrar:', passwordMatch);
         }
         
+        // Mismo mensaje para correo o contraseña incorrectos (no revela qué cuentas existen)
         if (!passwordMatch) {
-          showAuthMessage('loginMessage', 'Contraseña incorrecta', 'error');
-          console.log('Contraseña no coincide. Esperado:', user.password, 'Recibido:', password);
+          showAuthMessage('loginMessage', 'Correo o contraseña incorrectos', 'error');
           return;
         }
         
